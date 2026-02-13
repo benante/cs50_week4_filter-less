@@ -48,6 +48,19 @@ void sepia(int height, int width, RGBTRIPLE image[height][width])
 // Reflect image horizontally
 void reflect(int height, int width, RGBTRIPLE image[height][width])
 {
+    // Loop through rows
+    for (int i = 0; i < height; i++)
+    {
+        // Inner loop through each row element.
+        // Initialize the first element on the left and the last on the right side, end the loop when they meet in the middle
+        for (int left = 0, right = width - 1; left < right; left++, right--)
+        {
+            // Swap element left to right
+            RGBTRIPLE temp = image[i][left];
+            image[i][left] = image[i][right];
+            image[i][right] = temp;
+        }
+    }
     return;
 }
 
