@@ -1,6 +1,7 @@
 #include "helpers.h"
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
 
 // Convert image to grayscale
 void grayscale(int height, int width, RGBTRIPLE image[height][width])
@@ -67,48 +68,44 @@ void reflect(int height, int width, RGBTRIPLE image[height][width])
 // Blur image
 void blur(int height, int width, RGBTRIPLE image[height][width])
 {
-    // Define arrays of coordinates for neighbour elements, where nCoordX and nCoordY go along at the same time
-    // For instance [-1][-1], [-1][0], [-1][+1] for the group above the iterated element. Edge cases (like first or last row for instance) are indicated below
-    int nCoordX[] = {-1, -1, -1, 0, 1, 1, 1, 0};
-    int nCoordY[] = {-1, 0, 1, 1, 1, 0, -1, -1};
-    int neighbours = 8;
+    // Define arrays of coordinates for the 3 x 3 grid elements, where gCoordX and gCoordY go along at the same time
+    // For instance [-1][-1], [-1][0], [-1][+1] for the group above the iterated element. Edge cases in IF statement below
+    int gCoordX[] = {-1, -1, -1, 0, 0, 0, 1, 1, 1};
+    int gCoordY[] = {-1, 0, 1, 1, 0, -1, -1, 0, 1};
+    int gridElements = 9;
 
+    // Create copy of original array
     RGBTRIPLE copyArray[height][width];
+    memcpy(copyArray, image, sizeof(RGBTRIPLE) * height * width);
 
     for (int row = 0; row < height; row++)
     {
         for (int col = 0; col < width; col++)
         {
-            copyArray[row][col] = image[row][col];
-            // copyArray[row][col].rgbtRed = image[row][col].rgbtRed;
-            // copyArray[row][col].rgbtGreen = image[row][col].rgbtGreen;
-            // copyArray[row][col].rgbtBlue = image[row][col].rgbtBlue;
-            // printf("Copy: %i vs Original: %i\n", copyArray[row][col].rgbtBlue, image[row][col].rgbtBlue);
-
             float averageRed = 0;
             float averageGreen = 0;
             float averageBlue = 0;
 
-            // Neighbours count, as some element have only 3 neighbours, some 6, some 8
+            // Neighbours count, as some have 3, some 6, most 8
             int nCount = 0;
 
             // For each element iterate around to find neighbours
-            for (int i = 0; i < neighbours; i++)
+            for (int i = 0; i < gridElements; i++)
             {
-                // If the neighbour's coordinates go beyond the edges, skip them with "continue"
-                if (row + nCoordX[i] < 0 || row + nCoordX[i] > height || col + nCoordY[i] < 0 || col + nCoordY[i] > width)
+                // If the grid elements' coordinates go beyond the edges, skip them with "continue"
+                if (row + gCoordX[i] < 0 || row + gCoordX[i] > height - 1 || col + gCoordY[i] < 0 || col + gCoordY[i] > width - 1)
                     continue;
                 else
                 {
                     nCount++;
-                    averageRed += copyArray[row + nCoordX[i]][col + nCoordY[i]].rgbtRed;
-                    averageGreen += copyArray[row + nCoordX[i]][col + nCoordY[i]].rgbtGreen;
-                    averageBlue += copyArray[row + nCoordX[i]][col + nCoordY[i]].rgbtBlue;
+                    averageRed += copyArray[row + gCoordX[i]][col + gCoordY[i]].rgbtRed;
+                    averageGreen += copyArray[row + gCoordX[i]][col + gCoordY[i]].rgbtGreen;
+                    averageBlue += copyArray[row + gCoordX[i]][col + gCoordY[i]].rgbtBlue;
                 }
             }
-            image[row][col].rgbtRed = round(averageRed / nCount);
-            image[row][col].rgbtGreen = round(averageGreen / nCount);
-            image[row][col].rgbtBlue = round(averageBlue / nCount);
+            image[row][col].rgbtRed = (int)round(averageRed / nCount);
+            image[row][col].rgbtGreen = (int)round(averageGreen / nCount);
+            image[row][col].rgbtBlue = (int)round(averageBlue / nCount);
         }
     }
     return;
